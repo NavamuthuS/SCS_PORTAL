@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAVAMUTHU_PLACEMENT PORTAL</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/all@3.1.0/tsparticles.all.bundle.min.js"></script>
+</head>
+<body>
+
+<div id="tsparticles"></div>
+
+<div id="toast" class="hidden"></div>
+
+<div class="container">
+    
+    <div id="page-role-selection" class="view">
+        <h1 style="text-align: center; margin-bottom: 2.5rem;" class="text-gradient">🎓 SCS Pro Placement Portal</h1>
+        <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+            <div class="glass-card" style="text-align: center; width: 250px;">
+                <h3>Faculty / TPO</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Placement Head & Admin Access</p>
+                <button class="btn btn-primary" style="width: 100%;" onclick="showAuthPage('admin')">Admin Login</button>
+            </div>
+            <div class="glass-card" style="text-align: center; width: 250px;">
+                <h3>Employer</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Post Jobs & Hire Talents</p>
+                <button class="btn btn-primary" style="width: 100%;" onclick="showAuthPage('employer')">Company Portal</button>
+            </div>
+            <div class="glass-card" style="text-align: center; width: 250px;">
+                <h3>Student</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Apply for Jobs & Build Portfolio</p>
+                <button class="btn btn-primary" style="width: 100%;" onclick="showAuthPage('student')">Student Portal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-student-choice" class="view hidden">
+        <button class="btn btn-ghost" onclick="handleBack()">← Back to Roles</button>
+        <div style="max-width: 500px; margin: 60px auto; text-align: center;">
+            <h3 id="choice-title" class="text-gradient" style="font-size: 1.5rem; margin-bottom: 30px;">Select an Option</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="glass-card">
+                    <h4>Existing User</h4>
+                    <button class="btn btn-primary" style="width: 100%;" id="choice-login-btn">Login</button>
+                </div>
+                <div class="glass-card">
+                    <h4>New Member</h4>
+                    <button class="btn btn-ghost" style="width: 100%;" id="choice-reg-btn">Register</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-auth" class="view hidden">
+        <button class="btn btn-ghost" onclick="handleBack()">← Back</button>
+        <div id="form-container" class="glass-card" style="max-width: 450px; margin: 30px auto;">
+            <div id="login-form" class="hidden">
+                <h2 id="login-title" class="text-gradient">Login</h2>
+                <input type="email" id="login-email" placeholder="Email Address">
+                <input type="password" id="login-password" placeholder="Password">
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="handleLogin()">Sign In</button>
+            </div>
+            <div id="reg-form" class="hidden">
+                <h2 id="reg-title" class="text-gradient">Create Account</h2>
+                <input type="text" id="reg-name" placeholder="Full Name / Company Name">
+                <div id="student-only-fields">
+                    <select id="reg-dept">
+                        <option value="" disabled selected>Select Department</option> 
+                        <option value="AIDS">AI & Data Science (AIDS)</option>
+                        <option value="CSE">Computer Science (CSE)</option>
+                        <option value="ECE">Electronics (ECE)</option>
+                    </select>
+                    <input type="text" id="reg-no" placeholder="Registration Number">
+                    <input type="number" step="0.01" id="reg-cgpa" placeholder="Current CGPA (e.g. 8.5)">
+                    <input type="text" id="reg-skills" placeholder="Skills (e.g. Java, Python)">
+                </div>
+                <input type="email" id="reg-email" placeholder="Email Address">
+                <input type="password" id="reg-password" placeholder="Set Password">
+                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="handleRegister()">Register Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-admin-dashboard" class="view hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 class="text-gradient">Admin Console</h2>
+            <button class="btn btn-error" onclick="logout()">Logout</button>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><p>Students</p><h2 id="stat-total-students">0</h2></div>
+            <div class="stat-card"><p>Employers</p><h2 id="stat-total-employers">0</h2></div>
+            <div class="stat-card"><p>Jobs</p><h2 id="stat-total-jobs">0</h2></div>
+        </div>
+        <div style="margin: 25px 0; display: flex; gap: 10px; align-items: center;">
+            <button class="btn btn-primary" onclick="switchAdminTab('students')">Manage Students</button>
+            <button class="btn btn-primary" onclick="switchAdminTab('jobs')">Manage Jobs</button>
+            <input type="text" id="admin-search" placeholder="Search students or jobs..." oninput="searchAdminData()" style="flex: 1; margin: 0;" autocomplete="off">
+            <button class="btn btn-primary" onclick="openModal()">+ Post Job</button>
+        </div>
+        <div id="admin-list-view"></div>
+    </div>
+
+    <div id="page-employer-dashboard" class="view hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 id="emp-welcome" class="text-gradient"></h2>
+            <button class="btn btn-error" onclick="logout()">Logout</button>
+        </div>
+        <div style="display: flex; gap: 15px; margin: 25px 0;">
+            <button class="btn btn-primary" onclick="openModal()">+ Post New Job</button>
+            <input type="text" id="employer-search" placeholder="Search your jobs..." oninput="renderEmployer()" style="flex: 1; margin: 0;" autocomplete="off">
+        </div>
+        <div id="employer-job-list"></div>
+    </div>
+
+    <div id="page-student-dashboard" class="view hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 id="st-welcome" class="text-gradient"></h2>
+            <button class="btn btn-error" onclick="logout()">Logout</button>
+        </div>
+        <div style="margin: 20px 0;">
+            <input type="text" id="student-search" placeholder="Search Company or Role..." oninput="renderStudent()" style="width: 100%;" autocomplete="off">
+        </div>
+        <div id="student-job-list"></div>
+    </div>
+
+    <div id="modal-container" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:none; justify-content:center; align-items:center; z-index:1000;">
+        <div class="glass-card" style="width:90%; max-width:400px; padding:20px; border:1px solid #444;">
+            <h3>Post Job Opportunity</h3>
+            <div style="margin-top:15px;">
+                <label>Job Role</label>
+                <input type="text" id="job-role" placeholder="Ex: Software Engineer" style="width:100%; padding:10px; margin-bottom:10px; background:#222; color:white; border:1px solid #444; border-radius:5px;">
+                
+                <label>Company Name</label>
+                <input type="text" id="job-comp-name" placeholder="Ex: Google" style="width:100%; padding:10px; margin-bottom:10px; background:#222; color:white; border:1px solid #444; border-radius:5px;">
+                
+                <label>Minimum CGPA Required</label>
+                <input type="number" id="job-cgpa" step="0.1" placeholder="Ex: 7.5" style="width:100%; padding:10px; margin-bottom:15px; background:#222; color:white; border:1px solid #444; border-radius:5px;">
+                
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="addNewJob()">Publish Now</button>
+                    <button class="btn" style="flex:1; background:#ef4444;" onclick="closeModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
